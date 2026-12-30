@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
-  <title>포켓몬 태그스타 칩 도감 & 상성 추천</title>
+  <title>포켓몬 태그스타 공략</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Font Awesome (아이콘용) -->
@@ -17,15 +17,9 @@
       -webkit-tap-highlight-color: transparent;
       overscroll-behavior-y: none;
     }
-    /* 모바일 앱 스타일 스크롤바 숨김 */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-    /* 태그스타 홀로그램 6성 카드 효과 */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    /* 6성 홀로그램 카드 테두리 애니메이션 */
     .holo-border {
       background: linear-gradient(135deg, #facc15, #f472b6, #38bdf8, #4ade80, #facc15);
       background-size: 300% 300%;
@@ -36,10 +30,7 @@
       50% { background-position: 100% 50%; }
       100% { background-position: 0% 50%; }
     }
-    /* 하단 탭 safe area */
-    .pb-safe {
-      padding-bottom: env(safe-area-inset-bottom, 0px);
-    }
+    .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
   </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex justify-center">
@@ -53,35 +44,54 @@
           <i class="fa-solid fa-star text-white text-lg"></i>
         </div>
         <div>
-          <h1 class="text-base font-black tracking-tight leading-tight text-white">태그스타 매니저</h1>
-          <p class="text-[11px] text-slate-400">칩 스캔 · 보관함 · 상성 공략</p>
+          <h1 class="text-base font-black tracking-tight text-white leading-none">포켓몬 태그스타 공략</h1>
+          <p class="text-[10px] text-slate-400 mt-0.5">칩 보관함 · 1~9세대 상성 추천</p>
         </div>
       </div>
-      <!-- 백업/복원 & 설정 버튼 -->
-      <button onclick="openBackupModal()" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 transition text-slate-200" title="데이터 백업/복원">
-        <i class="fa-solid fa-database text-sm"></i>
-      </button>
+
+      <!-- 설정(⚙️) & 백업/복원(💾) 버튼 -->
+      <div class="flex items-center gap-1.5">
+        <button onclick="openSettingsModal()" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 transition text-amber-400 relative" title="Gemini API 키 설정">
+          <i class="fa-solid fa-gear text-sm"></i>
+          <span id="apiKeyStatusDot" class="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-slate-900"></span>
+        </button>
+        <button onclick="openBackupModal()" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 transition text-slate-200" title="JSON 백업/복원">
+          <i class="fa-solid fa-floppy-disk text-sm"></i>
+        </button>
+      </div>
     </header>
 
-    <!-- 메인 콘텐츠 영역 (하단 탭 여백 확보) -->
+    <!-- 메인 콘텐츠 영역 -->
     <main class="flex-1 overflow-y-auto px-4 pt-4 pb-28 no-scrollbar">
 
-      <!-- ==================== 탭 1: 칩 스캔 & 등록 ==================== -->
+      <!-- ==================== 탭 1: 칩 스캔 ==================== -->
       <section id="tab-scan" class="space-y-4">
-        <!-- 카메라 / 갤러리 업로드 카드 -->
         <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-4 shadow-lg">
           <div class="flex items-center justify-between mb-3">
             <h2 class="text-sm font-bold text-white flex items-center gap-2">
               <i class="fa-solid fa-camera text-amber-400"></i> AI 칩 자동 스캔
             </h2>
-            <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-semibold">Gemini Vision</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-semibold">Gemini 2.5 Flash</span>
           </div>
 
+          <!-- API 키 미설정 안내 배너 -->
+          <div id="noApiKeyBanner" class="hidden mb-3 rounded-xl bg-amber-500/10 border border-amber-500/40 p-3 flex items-center justify-between gap-2">
+            <p class="text-[11px] text-amber-200 leading-snug">
+              상단 설정(⚙️)에서 <strong>Gemini API 키</strong>를 먼저 입력해 주세요.
+            </p>
+            <button type="button" onclick="openSettingsModal()"
+              class="shrink-0 px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-bold text-[11px]">
+              키 입력하기
+            </button>
+          </div>
+
+          <!-- 스캔 오류 메시지 표시 영역 -->
+          <div id="scanErrorBox" class="hidden mb-3 rounded-xl bg-rose-500/10 border border-rose-500/40 p-3 text-[11px] text-rose-200 leading-relaxed"></div>
+
           <p class="text-xs text-slate-400 mb-3 leading-relaxed">
-            태그스타 칩의 <strong class="text-slate-200">뒷면</strong>(별, 포켓몬 이름, 기술, 6개 능력치가 보이는 면)을 촬영하거나 사진첩에서 선택하면 정보를 자동으로 채워줍니다.
+            태그스타 칩의 <strong class="text-slate-200">뒷면</strong>(별 개수, 이름, 기술, 6개 능력치가 보이는 면)을 촬영하거나 갤러리에서 선택하세요.
           </p>
 
-          <!-- 숨겨진 파일 입력 -->
           <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" onchange="handleImageUpload(event)" />
           <input type="file" id="galleryInput" accept="image/*" class="hidden" onchange="handleImageUpload(event)" />
 
@@ -92,11 +102,10 @@
             </button>
             <button onclick="document.getElementById('galleryInput').click()"
               class="py-3.5 px-3 rounded-xl bg-slate-700 hover:bg-slate-600 active:scale-95 transition text-white font-bold text-sm flex items-center justify-center gap-2">
-              <i class="fa-solid fa-images"></i> 사진 선택
+              <i class="fa-solid fa-images"></i> 갤러리 선택
             </button>
           </div>
 
-          <!-- 이미지 미리보기 및 AI 분석 로딩 -->
           <div id="previewContainer" class="hidden mt-3 relative rounded-xl overflow-hidden border border-slate-600 bg-slate-900">
             <img id="scanPreview" src="" alt="칩 미리보기" class="w-full max-h-52 object-contain mx-auto" />
             <div id="scanLoading" class="hidden absolute inset-0 bg-slate-950/80 backdrop-blur-sm flex flex-col items-center justify-center gap-2">
@@ -112,7 +121,7 @@
             <h2 id="formTitle" class="text-sm font-bold text-white flex items-center gap-2">
               <i class="fa-solid fa-pen-to-square text-sky-400"></i> 칩 정보 입력
             </h2>
-            <button type="button" onclick="resetForm()" class="text-xs text-slate-400 hover:text-white px-2 py-1 rounded-lg bg-slate-700/60">
+            <button type="button" onclick="resetForm()" class="text-xs text-slate-400 hover:text-white px-2.5 py-1 rounded-lg bg-slate-700/60">
               초기화
             </button>
           </div>
@@ -120,7 +129,6 @@
           <form id="chipForm" onsubmit="saveChip(event)" class="space-y-3.5">
             <input type="hidden" id="editChipId" value="" />
 
-            <!-- 포켓몬 이름 & 태그 번호 -->
             <div class="grid grid-cols-5 gap-2.5">
               <div class="col-span-3">
                 <label class="block text-[11px] font-semibold text-slate-300 mb-1">포켓몬 이름 <span class="text-rose-400">*</span></label>
@@ -134,7 +142,6 @@
               </div>
             </div>
 
-            <!-- 등급(별) & 보유 수량 -->
             <div class="grid grid-cols-5 gap-2.5">
               <div class="col-span-3">
                 <label class="block text-[11px] font-semibold text-slate-300 mb-1">등급 (별 개수) <span class="text-rose-400">*</span></label>
@@ -155,7 +162,6 @@
               </div>
             </div>
 
-            <!-- 기술 이름 & 기술 속성 -->
             <div class="grid grid-cols-5 gap-2.5">
               <div class="col-span-3">
                 <label class="block text-[11px] font-semibold text-slate-300 mb-1">기술 이름 <span class="text-rose-400">*</span></label>
@@ -166,44 +172,36 @@
                 <label class="block text-[11px] font-semibold text-slate-300 mb-1">기술 속성 <span class="text-rose-400">*</span></label>
                 <select id="chipMoveType" required
                   class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2.5 text-sm text-white font-semibold focus:outline-none focus:border-amber-400">
-                  <!-- JS로 18타입 채움 -->
                 </select>
               </div>
             </div>
 
-            <!-- 6개 능력치 -->
             <div>
               <label class="block text-[11px] font-semibold text-slate-300 mb-1.5">능력치 (칩 오른쪽 숫자)</label>
               <div class="grid grid-cols-3 gap-2">
                 <div class="bg-slate-900 border border-slate-700 rounded-xl p-2 text-center">
                   <span class="block text-[10px] font-bold text-amber-300">HP</span>
-                  <input type="number" id="statHP" min="0" max="999" value="100" required
-                    class="w-full bg-transparent text-center text-base font-black text-white focus:outline-none mt-0.5" />
+                  <input type="number" id="statHP" min="0" max="999" value="100" required class="w-full bg-transparent text-center text-base font-black text-white focus:outline-none mt-0.5" />
                 </div>
                 <div class="bg-slate-900 border border-slate-700 rounded-xl p-2 text-center">
                   <span class="block text-[10px] font-bold text-rose-400">공격</span>
-                  <input type="number" id="statAtk" min="0" max="999" value="80" required
-                    class="w-full bg-transparent text-center text-base font-black text-white focus:outline-none mt-0.5" />
+                  <input type="number" id="statAtk" min="0" max="999" value="80" required class="w-full bg-transparent text-center text-base font-black text-white focus:outline-none mt-0.5" />
                 </div>
                 <div class="bg-slate-900 border border-slate-700 rounded-xl p-2 text-center">
                   <span class="block text-[10px] font-bold text-orange-300">방어</span>
-                  <input type="number" id="statDef" min="0" max="999" value="80" required
-                    class="w-full bg-transparent text-center text-base font-black text-white focus:outline-none mt-0.5" />
+                  <input type="number" id="statDef" min="0" max="999" value="80" required class="w-full bg-transparent text-center text-base font-black text-white focus:outline-none mt-0.5" />
                 </div>
                 <div class="bg-slate-900 border border-slate-700 rounded-xl p-2 text-center">
                   <span class="block text-[10px] font-bold text-sky-400">특수공격</span>
-                  <input type="number" id="statSpA" min="0" max="999" value="80" required
-                    class="w-full bg-transparent text-center text-base font-black text-white focus:outline-none mt-0.5" />
+                  <input type="number" id="statSpA" min="0" max="999" value="80" required class="w-full bg-transparent text-center text-base font-black text-white focus:outline-none mt-0.5" />
                 </div>
                 <div class="bg-slate-900 border border-slate-700 rounded-xl p-2 text-center">
                   <span class="block text-[10px] font-bold text-indigo-300">특수방어</span>
-                  <input type="number" id="statSpD" min="0" max="999" value="80" required
-                    class="w-full bg-transparent text-center text-base font-black text-white focus:outline-none mt-0.5" />
+                  <input type="number" id="statSpD" min="0" max="999" value="80" required class="w-full bg-transparent text-center text-base font-black text-white focus:outline-none mt-0.5" />
                 </div>
                 <div class="bg-slate-900 border border-slate-700 rounded-xl p-2 text-center">
                   <span class="block text-[10px] font-bold text-emerald-400">스피드</span>
-                  <input type="number" id="statSpe" min="0" max="999" value="80" required
-                    class="w-full bg-transparent text-center text-base font-black text-white focus:outline-none mt-0.5" />
+                  <input type="number" id="statSpe" min="0" max="999" value="80" required class="w-full bg-transparent text-center text-base font-black text-white focus:outline-none mt-0.5" />
                 </div>
               </div>
             </div>
@@ -216,9 +214,8 @@
         </div>
       </section>
 
-      <!-- ==================== 탭 2: 내 칩 보관함 ==================== -->
+      <!-- ==================== 탭 2: 내 보관함 ==================== -->
       <section id="tab-box" class="hidden space-y-3.5">
-        <!-- 요약 통계 배너 -->
         <div class="grid grid-cols-3 gap-2">
           <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-2.5 text-center">
             <span class="block text-[10px] text-slate-400">등록 종류</span>
@@ -234,7 +231,6 @@
           </div>
         </div>
 
-        <!-- 검색 & 필터 -->
         <div class="space-y-2">
           <div class="relative">
             <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
@@ -255,24 +251,34 @@
             <select id="filterType" onchange="renderChipList()"
               class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-amber-400">
               <option value="all">전체 기술 속성</option>
-              <!-- JS로 18타입 채움 -->
             </select>
           </div>
         </div>
 
-        <!-- 칩 카드 리스트 -->
         <div id="chipListContainer" class="space-y-3"></div>
       </section>
 
-      <!-- ==================== 탭 3: 상성 기반 추천 공략 ==================== -->
+      <!-- ==================== 탭 3: 추천 공략 ==================== -->
       <section id="tab-recommend" class="hidden space-y-4">
         <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-4 shadow-lg space-y-3">
-          <h2 class="text-sm font-bold text-white flex items-center gap-2">
-            <i class="fa-solid fa-crosshairs text-rose-400"></i> 잡고 싶은 포켓몬 입력
-          </h2>
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-crosshairs text-rose-400"></i> 잡고 싶은 포켓몬
+            </h2>
+          </div>
+
+          <!-- 세대별 상성 규칙 선택기 -->
+          <div class="grid grid-cols-3 gap-1.5 bg-slate-900 p-1 rounded-xl border border-slate-700">
+            <button type="button" onclick="setGeneration('modern')" id="recGen-modern"
+              class="py-1.5 rounded-lg text-[10px] font-bold transition bg-amber-500 text-slate-950">6~9세대 (18타입)</button>
+            <button type="button" onclick="setGeneration('gen2_5')" id="recGen-gen2_5"
+              class="py-1.5 rounded-lg text-[10px] font-bold transition text-slate-300 hover:bg-slate-800">2~5세대 (17타입)</button>
+            <button type="button" onclick="setGeneration('gen1')" id="recGen-gen1"
+              class="py-1.5 rounded-lg text-[10px] font-bold transition text-slate-300 hover:bg-slate-800">1세대 (15타입)</button>
+          </div>
 
           <div class="flex gap-2">
-            <input type="text" id="targetNameInput" placeholder="예: 리자몽, 뮤츠, 한카리아스"
+            <input type="text" id="targetNameInput" placeholder="예: 리자몽, 뮤츠, 코라이돈, 타부자고"
               class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-rose-400" />
             <button onclick="lookupTargetPokemon()"
               class="px-4 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 active:scale-95 transition text-white font-bold text-xs whitespace-nowrap flex items-center gap-1.5">
@@ -280,24 +286,23 @@
             </button>
           </div>
 
-          <!-- 빠른 선택 칩 (자주 찾는 전설/인기 포켓몬) -->
           <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
             <button onclick="quickSelectTarget('리자몽')" class="shrink-0 text-[11px] px-2.5 py-1 rounded-full bg-slate-700 hover:bg-slate-600 text-slate-200">리자몽</button>
             <button onclick="quickSelectTarget('피카츄')" class="shrink-0 text-[11px] px-2.5 py-1 rounded-full bg-slate-700 hover:bg-slate-600 text-slate-200">피카츄</button>
             <button onclick="quickSelectTarget('한카리아스')" class="shrink-0 text-[11px] px-2.5 py-1 rounded-full bg-slate-700 hover:bg-slate-600 text-slate-200">한카리아스</button>
-            <button onclick="quickSelectTarget('뮤츠')" class="shrink-0 text-[11px] px-2.5 py-1 rounded-full bg-slate-700 hover:bg-slate-600 text-slate-200">뮤츠</button>
             <button onclick="quickSelectTarget('자시안')" class="shrink-0 text-[11px] px-2.5 py-1 rounded-full bg-slate-700 hover:bg-slate-600 text-slate-200">자시안</button>
-            <button onclick="quickSelectTarget('마기라스')" class="shrink-0 text-[11px] px-2.5 py-1 rounded-full bg-slate-700 hover:bg-slate-600 text-slate-200">마기라스</button>
-            <button onclick="quickSelectTarget('레쿠쟈')" class="shrink-0 text-[11px] px-2.5 py-1 rounded-full bg-slate-700 hover:bg-slate-600 text-slate-200">레쿠쟈</button>
+            <button onclick="quickSelectTarget('코라이돈')" class="shrink-0 text-[11px] px-2.5 py-1 rounded-full bg-slate-700 hover:bg-slate-600 text-slate-200">코라이돈</button>
+            <button onclick="quickSelectTarget('미라이돈')" class="shrink-0 text-[11px] px-2.5 py-1 rounded-full bg-slate-700 hover:bg-slate-600 text-slate-200">미라이돈</button>
+            <button onclick="quickSelectTarget('타부자고')" class="shrink-0 text-[11px] px-2.5 py-1 rounded-full bg-slate-700 hover:bg-slate-600 text-slate-200">타부자고</button>
+            <button onclick="quickSelectTarget('드닐레이브')" class="shrink-0 text-[11px] px-2.5 py-1 rounded-full bg-slate-700 hover:bg-slate-600 text-slate-200">드닐레이브</button>
+            <button onclick="quickSelectTarget('테라파고스')" class="shrink-0 text-[11px] px-2.5 py-1 rounded-full bg-slate-700 hover:bg-slate-600 text-slate-200">테라파고스</button>
           </div>
 
-          <!-- 대상 타입 수동 선택 -->
           <div class="grid grid-cols-2 gap-2.5 pt-1 border-t border-slate-700/70">
             <div>
               <label class="block text-[10px] text-slate-400 mb-1">상대 주타입</label>
               <select id="targetType1" onchange="renderRecommendations()"
                 class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white font-semibold focus:outline-none focus:border-rose-400">
-                <!-- JS로 채움 -->
               </select>
             </div>
             <div>
@@ -305,14 +310,9 @@
               <select id="targetType2" onchange="renderRecommendations()"
                 class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white font-semibold focus:outline-none focus:border-rose-400">
                 <option value="">없음 (단일 타입)</option>
-                <!-- JS로 채움 -->
               </select>
             </div>
           </div>
-
-          <div id="targetStatusMsg" class="text-[11px] text-amber-300 hidden"></div>
-        </div>
-
         <!-- 추천 결과 리스트 -->
         <div class="flex items-center justify-between px-1">
           <h3 class="text-xs font-bold text-slate-300 flex items-center gap-1.5">
@@ -321,48 +321,142 @@
           <span id="recommendCount" class="text-[11px] text-slate-400"></span>
         </div>
 
+        <!-- 상성 상태 안내 배너 (약세 전용 / 강세 2개 이상 전용) -->
+        <div id="recommendNoticeBanner" class="hidden rounded-2xl p-3.5 border text-xs leading-relaxed"></div>
+
         <div id="recommendListContainer" class="space-y-3"></div>
+      </section>
+
+      <!-- ==================== 탭 4: 상성표 조회기 ==================== -->
+      <section id="tab-chart" class="hidden space-y-4">
+        <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-4 shadow-lg space-y-3">
+          <h2 class="text-sm font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-table-cells text-sky-400"></i> 세대별 인터랙티브 상성표
+          </h2>
+
+          <!-- 세대별 상성 규칙 전환 -->
+          <div class="grid grid-cols-3 gap-1.5 bg-slate-900 p-1 rounded-xl border border-slate-700">
+            <button type="button" onclick="setGeneration('modern')" id="chartGen-modern"
+              class="py-1.5 rounded-lg text-[10px] font-bold transition bg-amber-500 text-slate-950">6~9세대 (18타입)</button>
+            <button type="button" onclick="setGeneration('gen2_5')" id="chartGen-gen2_5"
+              class="py-1.5 rounded-lg text-[10px] font-bold transition text-slate-300 hover:bg-slate-800">2~5세대 (17타입)</button>
+            <button type="button" onclick="setGeneration('gen1')" id="chartGen-gen1"
+              class="py-1.5 rounded-lg text-[10px] font-bold transition text-slate-300 hover:bg-slate-800">1세대 (15타입)</button>
+          </div>
+
+          <!-- 공격 기준 / 방어 기준 토글 -->
+          <div class="grid grid-cols-2 gap-1.5 bg-slate-900 p-1 rounded-xl border border-slate-700">
+            <button type="button" onclick="setChartMode('attack')" id="chartMode-attack"
+              class="py-2 rounded-lg text-xs font-bold transition bg-sky-500 text-slate-950">
+              <i class="fa-solid fa-sword mr-1"></i> 공격 기준
+            </button>
+            <button type="button" onclick="setChartMode('defense')" id="chartMode-defense"
+              class="py-2 rounded-lg text-xs font-bold transition text-slate-300 hover:bg-slate-800">
+              <i class="fa-solid fa-shield-halved mr-1"></i> 방어 기준
+            </button>
+          </div>
+
+          <p id="chartModeHint" class="text-[11px] text-slate-400">
+            선택한 타입의 <strong class="text-sky-300">기술로 공격</strong>할 때 상대 타입별 데미지 배율을 표시합니다.
+          </p>
+
+          <!-- 타입 선택 버튼 그리드 -->
+          <div id="chartTypeButtons" class="grid grid-cols-3 gap-1.5"></div>
+        </div>
+
+        <!-- 선택 타입 상성 결과 카드 -->
+        <div id="chartResultContainer" class="space-y-2.5"></div>
       </section>
 
     </main>
 
-    <!-- 하단 안드로이드 앱 스타일 내비게이션 바 -->
+    <!-- 하단 4개 탭 내비게이션 바 -->
     <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-slate-900/95 backdrop-blur-md border-t border-slate-800 z-40 pb-safe">
-      <div class="grid grid-cols-3 h-16">
+      <div class="grid grid-cols-4 h-16">
         <button onclick="switchTab('scan')" id="nav-scan" class="flex flex-col items-center justify-center gap-1 text-amber-400 transition">
-          <i class="fa-solid fa-camera text-lg"></i>
-          <span class="text-[11px] font-bold">칩 스캔</span>
+          <i class="fa-solid fa-camera text-base"></i>
+          <span class="text-[10px] font-bold">칩 스캔</span>
         </button>
         <button onclick="switchTab('box')" id="nav-box" class="flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200 transition">
-          <i class="fa-solid fa-box-archive text-lg"></i>
-          <span class="text-[11px] font-bold">내 보관함</span>
+          <i class="fa-solid fa-box-archive text-base"></i>
+          <span class="text-[10px] font-bold">내 보관함</span>
         </button>
         <button onclick="switchTab('recommend')" id="nav-recommend" class="flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200 transition">
-          <i class="fa-solid fa-bolt text-lg"></i>
-          <span class="text-[11px] font-bold">추천 공략</span>
+          <i class="fa-solid fa-bolt text-base"></i>
+          <span class="text-[10px] font-bold">추천 공략</span>
+        </button>
+        <button onclick="switchTab('chart')" id="nav-chart" class="flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200 transition">
+          <i class="fa-solid fa-table-cells text-base"></i>
+          <span class="text-[10px] font-bold">상성표</span>
         </button>
       </div>
     </nav>
 
-    <!-- 토스트 메시지 (alert 대체) -->
+    <!-- 토스트 메시지 -->
     <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-white text-xs font-bold shadow-2xl opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2 max-w-[90%]">
       <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400"></i>
       <span id="toastText">완료</span>
     </div>
 
-    <!-- 백업 / 복원 모달 -->
+    <!-- Gemini API 키 설정 모달 -->
+    <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-[380px] bg-slate-800 border border-slate-700 rounded-2xl p-5 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-black text-white flex items-center gap-2">
+            <i class="fa-solid fa-gear text-amber-400"></i> Gemini API 키 설정
+          </h3>
+          <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-white p-1">
+            <i class="fa-solid fa-xmark text-lg"></i>
+          </button>
+        </div>
+
+        <p class="text-xs text-slate-300 leading-relaxed">
+          AI 칩 스캔과 포켓몬 타입 조회를 위해 본인의 Gemini API 키(<code>AQ.A...</code> 또는 <code>AIzaSy...</code>)를 입력해 주세요. 키는 현재 기기 브라우저의 <code>localStorage</code>에만 저장됩니다.
+        </p>
+
+        <div class="space-y-1.5">
+          <label class="block text-[11px] font-semibold text-slate-300">API 키</label>
+          <div class="relative">
+            <input type="password" id="apiKeyInput" placeholder="AQ.A... 또는 AIzaSy..."
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl pl-3 pr-10 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400" />
+            <button type="button" onclick="toggleApiKeyVisibility()"
+              class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1" title="보기/숨기기">
+              <i id="apiKeyEyeIcon" class="fa-solid fa-eye text-sm"></i>
+            </button>
+          </div>
+          <p id="settingsSavedHint" class="text-[11px] text-emerald-400 hidden">✓ 현재 API 키가 저장되어 있습니다.</p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" onclick="deleteApiKey()"
+            class="py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 font-bold text-xs">
+            키 삭제
+          </button>
+          <button type="button" onclick="closeSettingsModal()"
+            class="py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold text-xs">
+            취소
+          </button>
+          <button type="button" onclick="saveApiKey()"
+            class="py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs">
+            저장
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- JSON 백업 / 복원 모달 -->
     <div id="backupModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="w-full max-w-[380px] bg-slate-800 border border-slate-700 rounded-2xl p-5 shadow-2xl space-y-4">
         <div class="flex items-center justify-between">
           <h3 class="text-sm font-black text-white flex items-center gap-2">
-            <i class="fa-solid fa-database text-amber-400"></i> 데이터 백업 / 복원
+            <i class="fa-solid fa-floppy-disk text-amber-400"></i> JSON 백업 / 복원
           </h3>
           <button onclick="closeBackupModal()" class="text-slate-400 hover:text-white p-1">
             <i class="fa-solid fa-xmark text-lg"></i>
           </button>
         </div>
         <p class="text-xs text-slate-300 leading-relaxed">
-          모든 칩 데이터는 현재 기기의 브라우저 저장소에 자동 저장됩니다. 기기를 바꾸거나 캐시를 지우기 전에 JSON 파일로 백업해 두세요.
+          모든 칩 데이터는 기기 브라우저에 자동 저장됩니다. 캐시 삭제나 기기 변경 전에 JSON 파일로 백업해 두세요.
         </p>
         <div class="space-y-2.5">
           <button onclick="exportBackup()" class="w-full py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-white font-bold text-sm flex items-center justify-center gap-2">
@@ -376,7 +470,7 @@
       </div>
     </div>
 
-    <!-- 삭제 확인 모달 (confirm 대체) -->
+    <!-- 삭제 확인 모달 -->
     <div id="deleteModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="w-full max-w-[320px] bg-slate-800 border border-slate-700 rounded-2xl p-5 shadow-2xl text-center space-y-4">
         <div class="w-12 h-12 rounded-full bg-rose-500/20 text-rose-400 mx-auto flex items-center justify-center">
@@ -397,14 +491,21 @@
 
   <script>
     // =========================================================================
-    // 1. 기본 상수 및 18타입 상성표, 내장 포켓몬 사전
+    // 1. 상수, 세대별 상성표(1세대/2~5세대/6~9세대), 1~9세대 포켓몬 사전
     // =========================================================================
     const STORAGE_KEY = 'pokemon_mezastar_chips_v1';
+    const API_KEY_STORAGE_KEY = 'gemini_api_key';
 
-    const TYPES = [
+    const ALL_TYPES = [
       '노말', '불꽃', '물', '풀', '전기', '얼음', '격투', '독', '땅',
       '비행', '에스퍼', '벌레', '바위', '고스트', '드래곤', '악', '강철', '페어리'
     ];
+
+    const GEN_TYPES = {
+      modern: ALL_TYPES, // 6~9세대 (18타입)
+      gen2_5: ALL_TYPES.filter(t => t !== '페어리'), // 2~5세대 (17타입)
+      gen1:   ALL_TYPES.filter(t => !['악', '강철', '페어리'].includes(t)) // 1세대 (15타입)
+    };
 
     const TYPE_META = {
       '노말':   { color: 'bg-stone-400 text-stone-950', icon: 'fa-circle-dot' },
@@ -427,8 +528,8 @@
       '페어리': { color: 'bg-rose-300 text-slate-950', icon: 'fa-wand-sparkles' }
     };
 
-    // 공격 타입 -> 방어 타입 상성 배율 (명시되지 않은 조합은 1)
-    const TYPE_CHART = {
+    // 최신 6~9세대 기준 상성표 (18타입)
+    const TYPE_CHART_MODERN = {
       '노말':   { '바위': 0.5, '고스트': 0, '강철': 0.5 },
       '불꽃':   { '불꽃': 0.5, '물': 0.5, '풀': 2, '얼음': 2, '벌레': 2, '바위': 0.5, '드래곤': 0.5, '강철': 2 },
       '물':     { '불꽃': 2, '물': 0.5, '풀': 0.5, '땅': 2, '바위': 2, '드래곤': 0.5 },
@@ -449,26 +550,82 @@
       '페어리': { '불꽃': 0.5, '격투': 2, '독': 0.5, '드래곤': 2, '악': 2, '강철': 0.5 }
     };
 
-    // 주요 포켓몬 내장 사전 (빠른 타입 자동 매칭)
+    // 세대별 상성 배율 계산
+    function getSingleTypeMult(atkType, defType, gen = currentGen) {
+      if (gen === 'gen1') {
+        if (atkType === '고스트' && defType === '에스퍼') return 0; // 1세대 버그(무효)
+        if (atkType === '벌레' && defType === '독') return 2;
+        if (atkType === '독' && defType === '벌레') return 2;
+        if (atkType === '얼음' && defType === '불꽃') return 1;
+      }
+      if (gen === 'gen2_5') {
+        if (atkType === '고스트' && defType === '강철') return 0.5;
+        if (atkType === '악' && defType === '강철') return 0.5;
+      }
+      const row = TYPE_CHART_MODERN[atkType];
+      if (!row || row[defType] === undefined) return 1;
+      return row[defType];
+    }
+
+    function getEffectiveness(moveType, targetTypes, gen = currentGen) {
+      let mult = 1;
+      targetTypes.forEach(defType => {
+        if (defType) {
+          mult *= getSingleTypeMult(moveType, defType, gen);
+        }
+      });
+      return mult;
+    }
+
+    // 1~9세대 인기 포켓몬 타입 사전
     const POKEMON_DICT = {
-      '리자몽': ['불꽃', '비행'], '피카츄': ['전기'], '라이츄': ['전기'],
-      '이상해꽃': ['풀', '독'], '거북왕': ['물'], '뮤츠': ['에스퍼'], '뮤': ['에스퍼'],
-      '루기아': ['에스퍼', '비행'], '칠색조': ['불꽃', '비행'], '레쿠쟈': ['드래곤', '비행'],
-      '그란돈': ['땅'], '가이오가': ['물'], '기라티나': ['고스트', '드래곤'],
-      '디아루가': ['강철', '드래곤'], '펄기아': ['물', '드래곤'], '아르세우스': ['노말'],
-      '루카리오': ['격투', '강철'], '한카리아스': ['드래곤', '땅'], '마기라스': ['바위', '악'],
-      '망나뇽': ['드래곤', '비행'], '팬텀': ['고스트', '독'], '개굴닌자': ['물', '악'],
-      '에이스번': ['불꽃'], '인텔리레온': ['물'], '고릴타': ['풀'],
-      '자시안': ['페어리', '강철'], '자마젠타': ['격투', '강철'], '무한다이노': ['독', '드래곤'],
+      // 1세대
+      '이상해꽃': ['풀', '독'], '리자몽': ['불꽃', '비행'], '거북왕': ['물'],
+      '피카츄': ['전기'], '라이츄': ['전기'], '나인테일': ['불꽃'], '푸린': ['노말', '페어리'],
+      '윈디': ['불꽃'], '후딘': ['에스퍼'], '괴력몬': ['격투'], '팬텀': ['고스트', '독'],
+      '갸라도스': ['물', '비행'], '라프라스': ['물', '얼음'], '이브이': ['노말'],
+      '샤미드': ['물'], '쥬피썬더': ['전기'], '부스터': ['불꽃'], '잠만보': ['노말'],
+      '프리져': ['얼음', '비행'], '썬더': ['전기', '비행'], '파이어': ['불꽃', '비행'],
+      '망나뇽': ['드래곤', '비행'], '뮤츠': ['에스퍼'], '뮤': ['에스퍼'],
+      // 2세대
+      '메가니움': ['풀'], '블레이범': ['불꽃'], '장크로다일': ['물'],
+      '핫삼': ['벌레', '강철'], '헤라크로스': ['벌레', '격투'], '마기라스': ['바위', '악'],
+      '루기아': ['에스퍼', '비행'], '칠색조': ['불꽃', '비행'], '세레비': ['에스퍼', '풀'],
+      '라이코': ['전기'], '앤테이': ['불꽃'], '스이쿤': ['물'], '블래키': ['악'], '에브이': ['에스퍼'],
+      // 3세대
+      '나무킹': ['풀'], '번치코': ['불꽃', '격투'], '대짱이': ['물', '땅'],
+      '가디안': ['에스퍼', '페어리'], '보만다': ['드래곤', '비행'], '메타그로스': ['강철', '에스퍼'],
+      '레지락': ['바위'], '레지아이스': ['얼음'], '레지스틸': ['강철'],
+      '라티아스': ['드래곤', '에스퍼'], '라티오스': ['드래곤', '에스퍼'],
+      '가이오가': ['물'], '그란돈': ['땅'], '레쿠쟈': ['드래곤', '비행'], '테오키스': ['에스퍼'],
+      // 4세대
+      '토대부기': ['풀', '땅'], '초염몽': ['불꽃', '격투'], '엠페르트': ['물', '강철'],
+      '한카리아스': ['드래곤', '땅'], '루카리오': ['격투', '강철'], '토게키스': ['페어리', '비행'],
+      '엘레이드': ['에스퍼', '격투'], '디아루가': ['강철', '드래곤'], '펄기아': ['물', '드래곤'],
+      '기라티나': ['고스트', '드래곤'], '다크라이': ['악'], '아르세우스': ['노말'], '레지기가스': ['노말'],
+      // 5세대
+      '삼삼드래': ['악', '드래곤'], '불카모스': ['벌레', '불꽃'], '레시라무': ['드래곤', '불꽃'],
+      '제크로무': ['드래곤', '전기'], '큐레무': ['드래곤', '얼음'], '게노세크트': ['벌레', '강철'],
+      // 6세대
+      '개굴닌자': ['물', '악'], '님피아': ['페어리'], '제르네아스': ['페어리'],
+      '이벨타르': ['악', '비행'], '지가르데': ['드래곤', '땅'],
+      // 7세대
+      '따라큐': ['고스트', '페어리'], '카푸꼬꼬꼭': ['전기', '페어리'],
       '솔가레오': ['에스퍼', '강철'], '루나아라': ['에스퍼', '고스트'], '네크로즈마': ['에스퍼'],
-      '제크로무': ['드래곤', '전기'], '레시라무': ['드래곤', '불꽃'], '큐레무': ['드래곤', '얼음'],
-      '다크라이': ['악'], '보만다': ['드래곤', '비행'], '메타그로스': ['강철', '에스퍼'],
-      '갸라도스': ['물', '비행'], '잠만보': ['노말'], '이브이': ['노말'],
-      '윈디': ['불꽃'], '라프라스': ['물', '얼음'], '코라이돈': ['격투', '드래곤'],
-      '미라이돈': ['전기', '드래곤'], '드래펄트': ['드래곤', '고스트'], '따라큐': ['고스트', '페어리']
+      // 8세대
+      '고릴타': ['풀'], '에이스번': ['불꽃'], '인텔리레온': ['물'],
+      '아머까오': ['비행', '강철'], '드래펄트': ['드래곤', '고스트'],
+      '자시안': ['페어리', '강철'], '자마젠타': ['격투', '강철'], '무한다이노': ['독', '드래곤'],
+      '우라오스': ['격투', '물'], '버드렉스': ['에스퍼', '풀'],
+      // 9세대
+      '마스카나': ['풀', '악'], '라우드본': ['불꽃', '고스트'], '웨이니발': ['물', '격투'],
+      '타부자고': ['강철', '고스트'], '드닐레이브': ['드래곤', '얼음'], '파오젠': ['악', '얼음'],
+      '위유이': ['악', '불꽃'], '날개치는머리': ['고스트', '페어리'],
+      '코라이돈': ['격투', '드래곤'], '미라이돈': ['전기', '드래곤'],
+      '오거폰': ['풀'], '테라파고스': ['노말']
     };
 
-    // 첨부된 사진의 거북왕 기본 예시 데이터
+    // 기본 샘플: 첨부 사진의 거북왕 (6성)
     const DEFAULT_CHIPS = [
       {
         id: 'chip_blastoise_default',
@@ -490,6 +647,9 @@
 
     let chips = [];
     let pendingDeleteId = null;
+    let currentGen = 'modern';
+    let chartMode = 'attack';
+    let selectedChartType = '물';
 
     // =========================================================================
     // 2. 초기화 및 데이터 관리
@@ -497,9 +657,83 @@
     window.addEventListener('DOMContentLoaded', () => {
       populateTypeSelects();
       loadChips();
+      updateApiKeyUI();
       renderChipList();
       renderRecommendations();
+      renderChartUI();
     });
+
+    function getSavedApiKey() {
+      try { return (localStorage.getItem(API_KEY_STORAGE_KEY) || '').trim(); } catch (e) { return ''; }
+    }
+
+    function updateApiKeyUI() {
+      const hasKey = Boolean(getSavedApiKey());
+      const dot = document.getElementById('apiKeyStatusDot');
+      const banner = document.getElementById('noApiKeyBanner');
+      if (dot) {
+        dot.classList.toggle('bg-emerald-400', hasKey);
+        dot.classList.toggle('bg-rose-500', !hasKey);
+      }
+      if (banner) banner.classList.toggle('hidden', hasKey);
+    }
+
+    function openSettingsModal() {
+      const input = document.getElementById('apiKeyInput');
+      const hint = document.getElementById('settingsSavedHint');
+      const eye = document.getElementById('apiKeyEyeIcon');
+      const saved = getSavedApiKey();
+      input.type = 'password';
+      input.value = saved;
+      eye.className = 'fa-solid fa-eye text-sm';
+      hint.classList.toggle('hidden', !saved);
+      document.getElementById('settingsModal').classList.remove('hidden');
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settingsModal').classList.add('hidden');
+    }
+
+    function toggleApiKeyVisibility() {
+      const input = document.getElementById('apiKeyInput');
+      const eye = document.getElementById('apiKeyEyeIcon');
+      if (input.type === 'password') {
+        input.type = 'text';
+        eye.className = 'fa-solid fa-eye-slash text-sm';
+      } else {
+        input.type = 'password';
+        eye.className = 'fa-solid fa-eye text-sm';
+      }
+    }
+
+    function saveApiKey() {
+      const val = document.getElementById('apiKeyInput').value.trim();
+      if (!val) {
+        showToast('API 키를 입력해 주세요.', 'error');
+        return;
+      }
+      try {
+        localStorage.setItem(API_KEY_STORAGE_KEY, val);
+        updateApiKeyUI();
+        document.getElementById('scanErrorBox').classList.add('hidden');
+        closeSettingsModal();
+        showToast('Gemini API 키가 저장되었습니다.');
+      } catch (e) {
+        showToast('저장에 실패했습니다.', 'error');
+      }
+    }
+
+    function deleteApiKey() {
+      try {
+        localStorage.removeItem(API_KEY_STORAGE_KEY);
+        document.getElementById('apiKeyInput').value = '';
+        updateApiKeyUI();
+        document.getElementById('settingsSavedHint').classList.add('hidden');
+        showToast('API 키가 삭제되었습니다.', 'info');
+      } catch (e) {
+        showToast('삭제에 실패했습니다.', 'error');
+      }
+    }
 
     function populateTypeSelects() {
       const moveTypeEl = document.getElementById('chipMoveType');
@@ -507,7 +741,7 @@
       const target1El = document.getElementById('targetType1');
       const target2El = document.getElementById('targetType2');
 
-      TYPES.forEach(t => {
+      ALL_TYPES.forEach(t => {
         moveTypeEl.add(new Option(t, t));
         filterTypeEl.add(new Option(t, t));
         target1El.add(new Option(t, t));
@@ -534,19 +768,15 @@
     }
 
     function saveChipsToStorage() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(chips));
-      } catch (e) {
-        showToast('저장 공간이 부족합니다.', 'error');
-      }
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(chips)); }
+      catch (e) { showToast('저장 공간이 부족합니다.', 'error'); }
     }
 
     // =========================================================================
-    // 3. UI 탭 전환 & 토스트 메시지
+    // 3. UI 탭 전환 & 세대 설정 & 토스트
     // =========================================================================
     function switchTab(tab) {
-      const tabs = ['scan', 'box', 'recommend'];
-      tabs.forEach(t => {
+      ['scan', 'box', 'recommend', 'chart'].forEach(t => {
         document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
         const navBtn = document.getElementById(`nav-${t}`);
         if (t === tab) {
@@ -557,18 +787,38 @@
           navBtn.classList.add('text-slate-400');
         }
       });
-
       if (tab === 'box') renderChipList();
       if (tab === 'recommend') renderRecommendations();
+      if (tab === 'chart') renderChartUI();
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setGeneration(gen) {
+      currentGen = gen;
+      ['modern', 'gen2_5', 'gen1'].forEach(g => {
+        ['recGen-', 'chartGen-'].forEach(prefix => {
+          const btn = document.getElementById(prefix + g);
+          if (!btn) return;
+          if (g === gen) {
+            btn.className = 'py-1.5 rounded-lg text-[10px] font-bold transition bg-amber-500 text-slate-950';
+          } else {
+            btn.className = 'py-1.5 rounded-lg text-[10px] font-bold transition text-slate-300 hover:bg-slate-800';
+          }
+        });
+      });
+
+      if (!GEN_TYPES[currentGen].includes(selectedChartType)) {
+        selectedChartType = '물';
+      }
+      renderRecommendations();
+      renderChartUI();
     }
 
     let toastTimer = null;
     function showToast(msg, type = 'success') {
       const toast = document.getElementById('toast');
       const icon = document.getElementById('toastIcon');
-      const text = document.getElementById('toastText');
-      text.textContent = msg;
+      document.getElementById('toastText').textContent = msg;
       icon.className = type === 'error'
         ? 'fa-solid fa-circle-exclamation text-rose-400'
         : type === 'info'
@@ -577,9 +827,7 @@
 
       toast.classList.remove('opacity-0', 'pointer-events-none');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.add('opacity-0', 'pointer-events-none');
-      }, 2600);
+      toastTimer = setTimeout(() => { toast.classList.add('opacity-0', 'pointer-events-none'); }, 2600);
     }
 
     // =========================================================================
@@ -589,19 +837,38 @@
       const file = event.target.files?.[0];
       if (!file) return;
 
+      const errorBox = document.getElementById('scanErrorBox');
+      errorBox.classList.add('hidden');
+      errorBox.innerHTML = '';
+
       const reader = new FileReader();
       reader.onload = async (e) => {
         const dataUrl = e.target.result;
         document.getElementById('scanPreview').src = dataUrl;
         document.getElementById('previewContainer').classList.remove('hidden');
-        document.getElementById('scanLoading').classList.remove('hidden');
 
+        const apiKey = getSavedApiKey();
+        if (!apiKey) {
+          errorBox.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <span>상단 설정(⚙️)에서 <strong>Gemini API 키</strong>를 먼저 입력해 주세요.</span>
+              <button type="button" onclick="openSettingsModal()" class="shrink-0 px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 font-bold text-[11px]">설정 열기</button>
+            </div>`;
+          errorBox.classList.remove('hidden');
+          showToast('API 키를 먼저 입력해 주세요.', 'error');
+          event.target.value = '';
+          return;
+        }
+
+        document.getElementById('scanLoading').classList.remove('hidden');
         try {
           const base64Data = dataUrl.split(',')[1];
-          const mimeType = file.type || 'image/jpeg';
-          await analyzeChipWithGemini(base64Data, mimeType);
+          await analyzeChipWithGemini(base64Data, file.type || 'image/jpeg', apiKey);
         } catch (err) {
-          showToast('AI 인식에 실패했습니다. 아래 폼에 직접 입력해 주세요.', 'error');
+          const msg = err?.message || '알 수 없는 오류가 발생했습니다.';
+          errorBox.innerHTML = `<strong>인식 실패:</strong> ${msg}<br/><span class="text-rose-300/90">아래 폼에서 수기로 정보를 입력해 저장해 주세요.</span>`;
+          errorBox.classList.remove('hidden');
+          showToast('인식에 실패했습니다. 오류 메시지를 확인하세요.', 'error');
         } finally {
           document.getElementById('scanLoading').classList.add('hidden');
           event.target.value = '';
@@ -610,14 +877,12 @@
       reader.readAsDataURL(file);
     }
 
-    async function analyzeChipWithGemini(base64Data, mimeType) {
-      const apiKey = "";
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-
-      const prompt = `이 사진은 한국판 포켓몬 태그스타(메자스타) 칩입니다. 사진에서 다음 정보를 정확히 추출해 JSON으로만 반환하세요.
+    async function analyzeChipWithGemini(base64Data, mimeType, apiKey) {
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const prompt = `이 사진은 한국판 포켓몬 태그스타(메자스타) 칩입니다. 다음 정보를 추출해 JSON으로만 반환하세요.
 - name: 포켓몬 이름 (한글, 예: 거북왕)
 - code: 태그 번호 (예: 1-1-010 KO, 없으면 빈 문자열)
-- grade: 왼쪽 상단 별의 개수 (1~6 정수)
+- grade: 왼쪽 상단 별 개수 (1~6 정수)
 - move: 기술 이름 (한글, 예: 하이드로펌프)
 - moveType: 기술 속성 (반드시 다음 중 하나: 노말, 불꽃, 물, 풀, 전기, 얼음, 격투, 독, 땅, 비행, 에스퍼, 벌레, 바위, 고스트, 드래곤, 악, 강철, 페어리)
 - hp, atk, def, spa, spd, spe: 오른쪽 능력치 숫자 (정수)`;
@@ -659,14 +924,14 @@
 
       const result = await res.json();
       const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (!text) throw new Error('응답이 비어있습니다.');
+      if (!text) throw new Error('AI 응답이 비어있습니다.');
 
       const data = JSON.parse(text);
       if (data.name) document.getElementById('chipName').value = data.name.trim();
       if (data.code) document.getElementById('chipCode').value = data.code.trim();
       if (data.grade >= 1 && data.grade <= 6) document.getElementById('chipGrade').value = String(data.grade);
       if (data.move) document.getElementById('chipMove').value = data.move.trim();
-      if (TYPES.includes(data.moveType)) document.getElementById('chipMoveType').value = data.moveType;
+      if (ALL_TYPES.includes(data.moveType)) document.getElementById('chipMoveType').value = data.moveType;
       if (data.hp != null) document.getElementById('statHP').value = data.hp;
       if (data.atk != null) document.getElementById('statAtk').value = data.atk;
       if (data.def != null) document.getElementById('statDef').value = data.def;
@@ -677,24 +942,35 @@
       showToast(`${data.name || '칩'} 정보를 자동으로 입력했습니다!`);
     }
 
-    async function fetchWithRetry(url, options, retries = 3) {
+    async function fetchWithRetry(url, options, retries = 2) {
       let delay = 1000;
       for (let i = 0; i <= retries; i++) {
-        const res = await fetch(url, options);
+        let res;
+        try { res = await fetch(url, options); }
+        catch (err) {
+          if (i === retries) throw new Error('네트워크 오류가 발생했습니다. 인터넷 연결을 확인하세요.');
+          await new Promise(r => setTimeout(r, delay));
+          delay *= 2;
+          continue;
+        }
         if (res.ok) return res;
-        if (i === retries) throw new Error('API Error');
+        let errDetail = '';
+        try { errDetail = (await res.json())?.error?.message || ''; } catch (_) {}
+        if ([400, 401, 403].includes(res.status)) {
+          throw new Error(`HTTP ${res.status} (API 키/권한 오류)${errDetail ? ' - ' + errDetail : ''}`);
+        }
+        if (i === retries) throw new Error(`HTTP ${res.status}${errDetail ? ' - ' + errDetail : ''}`);
         await new Promise(r => setTimeout(r, delay));
         delay *= 2;
       }
     }
 
     // =========================================================================
-    // 5. 칩 등록 / 수정 / 삭제 / 수량 조절
+    // 5. 칩 저장 / 수정 / 삭제 / 수량 조절
     // =========================================================================
     function saveChip(e) {
       e.preventDefault();
       const editId = document.getElementById('editChipId').value;
-
       const chipObj = {
         id: editId || 'chip_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         name: document.getElementById('chipName').value.trim(),
@@ -721,9 +997,8 @@
         showToast(`${chipObj.name} 칩 정보를 수정했습니다.`);
       } else {
         chips.unshift(chipObj);
-        showToast(`${chipObj.name} (${chipObj.grade}성) 칩을 보관함에 저장했습니다!`);
+        showToast(`${chipObj.name} (${chipObj.grade}성) 칩을 저장했습니다!`);
       }
-
       saveChipsToStorage();
       resetForm();
       switchTab('box');
@@ -755,7 +1030,6 @@
       document.getElementById('statSpA').value = c.spa;
       document.getElementById('statSpD').value = c.spd;
       document.getElementById('statSpe').value = c.spe;
-
       document.getElementById('formTitle').innerHTML = '<i class="fa-solid fa-pen text-amber-400"></i> 칩 정보 수정 중';
       document.getElementById('submitChipBtn').innerHTML = '<i class="fa-solid fa-check"></i> 수정 내용 저장';
       switchTab('scan');
@@ -801,7 +1075,7 @@
     }
 
     // =========================================================================
-    // 6. 내 칩 보관함 렌더링
+    // 6. 내 보관함 렌더링
     // =========================================================================
     function updateSummaryStats() {
       document.getElementById('summaryTypes').textContent = chips.length;
@@ -816,10 +1090,6 @@
       </span>`;
     }
 
-    function renderStars(grade) {
-      return '★'.repeat(grade);
-    }
-
     function renderChipList() {
       updateSummaryStats();
       const q = document.getElementById('searchInput').value.trim().toLowerCase();
@@ -827,10 +1097,7 @@
       const fType = document.getElementById('filterType').value;
 
       const filtered = chips.filter(c => {
-        const matchQ = !q ||
-          c.name.toLowerCase().includes(q) ||
-          c.move.toLowerCase().includes(q) ||
-          (c.code || '').toLowerCase().includes(q);
+        const matchQ = !q || c.name.toLowerCase().includes(q) || c.move.toLowerCase().includes(q) || (c.code || '').toLowerCase().includes(q);
         const matchG = fGrade === 'all' || String(c.grade) === fGrade;
         const matchT = fType === 'all' || c.moveType === fType;
         return matchQ && matchG && matchT;
@@ -842,7 +1109,6 @@
           <div class="bg-slate-800/50 border border-dashed border-slate-700 rounded-2xl p-8 text-center">
             <i class="fa-solid fa-box-open text-3xl text-slate-600 mb-2"></i>
             <p class="text-sm font-bold text-slate-400">표시할 칩이 없습니다.</p>
-            <p class="text-xs text-slate-500 mt-1">'칩 스캔' 탭에서 새 칩을 등록해 보세요.</p>
           </div>`;
         return;
       }
@@ -853,27 +1119,21 @@
         return `
           <div class="${isSix ? 'p-[2px] holo-border' : 'border border-slate-700'} rounded-2xl shadow-lg">
             <div class="bg-slate-800 rounded-[14px] p-3.5 space-y-2.5">
-              <!-- 상단: 별 등급 / 이름 / 태그번호 -->
               <div class="flex items-start justify-between gap-2">
                 <div>
                   <div class="flex items-center gap-1.5">
-                    <span class="text-amber-400 text-xs tracking-tighter">${renderStars(c.grade)}</span>
+                    <span class="text-amber-400 text-xs tracking-tighter">${'★'.repeat(c.grade)}</span>
                     <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">${c.grade}성</span>
                     ${c.code ? `<span class="text-[10px] text-slate-400">${c.code}</span>` : ''}
                   </div>
                   <h3 class="text-base font-black text-white mt-0.5">${c.name}</h3>
                 </div>
                 <div class="flex items-center gap-1">
-                  <button onclick="editChip('${c.id}')" class="w-8 h-8 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 flex items-center justify-center text-xs" title="수정">
-                    <i class="fa-solid fa-pen"></i>
-                  </button>
-                  <button onclick="openDeleteModal('${c.id}')" class="w-8 h-8 rounded-lg bg-slate-700 hover:bg-rose-600 text-slate-200 flex items-center justify-center text-xs" title="삭제">
-                    <i class="fa-solid fa-trash-can"></i>
-                  </button>
+                  <button onclick="editChip('${c.id}')" class="w-8 h-8 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 flex items-center justify-center text-xs"><i class="fa-solid fa-pen"></i></button>
+                  <button onclick="openDeleteModal('${c.id}')" class="w-8 h-8 rounded-lg bg-slate-700 hover:bg-rose-600 text-slate-200 flex items-center justify-center text-xs"><i class="fa-solid fa-trash-can"></i></button>
                 </div>
               </div>
 
-              <!-- 기술 & 속성 -->
               <div class="flex items-center justify-between bg-slate-900/80 rounded-xl px-3 py-2 border border-slate-700/60">
                 <div class="flex items-center gap-2">
                   ${renderTypeBadge(c.moveType)}
@@ -882,44 +1142,22 @@
                 <span class="text-[10px] font-semibold text-slate-400">총합 <strong class="text-sky-300">${totalStat}</strong></span>
               </div>
 
-              <!-- 6개 능력치 미니 그리드 -->
               <div class="grid grid-cols-6 gap-1 text-center">
-                <div class="bg-slate-900/60 rounded-lg py-1">
-                  <span class="block text-[9px] text-amber-300 font-bold">HP</span>
-                  <span class="text-xs font-black text-white">${c.hp}</span>
-                </div>
-                <div class="bg-slate-900/60 rounded-lg py-1">
-                  <span class="block text-[9px] text-rose-400 font-bold">공격</span>
-                  <span class="text-xs font-black text-white">${c.atk}</span>
-                </div>
-                <div class="bg-slate-900/60 rounded-lg py-1">
-                  <span class="block text-[9px] text-orange-300 font-bold">방어</span>
-                  <span class="text-xs font-black text-white">${c.def}</span>
-                </div>
-                <div class="bg-slate-900/60 rounded-lg py-1">
-                  <span class="block text-[9px] text-sky-400 font-bold">특공</span>
-                  <span class="text-xs font-black text-white">${c.spa}</span>
-                </div>
-                <div class="bg-slate-900/60 rounded-lg py-1">
-                  <span class="block text-[9px] text-indigo-300 font-bold">특방</span>
-                  <span class="text-xs font-black text-white">${c.spd}</span>
-                </div>
-                <div class="bg-slate-900/60 rounded-lg py-1">
-                  <span class="block text-[9px] text-emerald-400 font-bold">스피드</span>
-                  <span class="text-xs font-black text-white">${c.spe}</span>
-                </div>
+                <div class="bg-slate-900/60 rounded-lg py-1"><span class="block text-[9px] text-amber-300 font-bold">HP</span><span class="text-xs font-black text-white">${c.hp}</span></div>
+                <div class="bg-slate-900/60 rounded-lg py-1"><span class="block text-[9px] text-rose-400 font-bold">공격</span><span class="text-xs font-black text-white">${c.atk}</span></div>
+                <div class="bg-slate-900/60 rounded-lg py-1"><span class="block text-[9px] text-orange-300 font-bold">방어</span><span class="text-xs font-black text-white">${c.def}</span></div>
+                <div class="bg-slate-900/60 rounded-lg py-1"><span class="block text-[9px] text-sky-400 font-bold">특공</span><span class="text-xs font-black text-white">${c.spa}</span></div>
+                <div class="bg-slate-900/60 rounded-lg py-1"><span class="block text-[9px] text-indigo-300 font-bold">특방</span><span class="text-xs font-black text-white">${c.spd}</span></div>
+                <div class="bg-slate-900/60 rounded-lg py-1"><span class="block text-[9px] text-emerald-400 font-bold">스피드</span><span class="text-xs font-black text-white">${c.spe}</span></div>
               </div>
 
-              <!-- 보유 수량 수기 조절 -->
               <div class="flex items-center justify-between pt-1.5 border-t border-slate-700/60">
                 <span class="text-xs font-semibold text-slate-300">보유 수량</span>
                 <div class="flex items-center gap-1.5">
-                  <button onclick="changeQty('${c.id}', -1)"
-                    class="w-9 h-9 rounded-xl bg-slate-700 hover:bg-slate-600 active:scale-90 text-white font-black text-base flex items-center justify-center">-</button>
+                  <button onclick="changeQty('${c.id}', -1)" class="w-9 h-9 rounded-xl bg-slate-700 hover:bg-slate-600 active:scale-90 text-white font-black text-base flex items-center justify-center">-</button>
                   <input type="number" min="0" value="${c.qty}" onchange="setQtyDirect('${c.id}', this.value)"
                     class="w-12 h-9 bg-slate-900 border border-slate-600 rounded-xl text-center text-sm font-black text-amber-300 focus:outline-none focus:border-amber-400" />
-                  <button onclick="changeQty('${c.id}', 1)"
-                    class="w-9 h-9 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-90 text-slate-950 font-black text-base flex items-center justify-center">+</button>
+                  <button onclick="changeQty('${c.id}', 1)" class="w-9 h-9 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-90 text-slate-950 font-black text-base flex items-center justify-center">+</button>
                 </div>
               </div>
             </div>
@@ -929,7 +1167,7 @@
     }
 
     // =========================================================================
-    // 7. 상성 기반 최적 칩 추천 로직
+    // 7. 추천 공략
     // =========================================================================
     function quickSelectTarget(name) {
       document.getElementById('targetNameInput').value = name;
@@ -944,7 +1182,6 @@
         return;
       }
 
-      // 1) 내장 사전 검색
       if (POKEMON_DICT[name]) {
         const types = POKEMON_DICT[name];
         document.getElementById('targetType1').value = types[0];
@@ -955,37 +1192,29 @@
         return;
       }
 
-      // 2) 사전에 없으면 Gemini API로 조회
+      const apiKey = getSavedApiKey();
+      if (!apiKey) {
+        msgEl.textContent = `내장 사전에 없는 포켓몬입니다. 설정(⚙️)에서 API 키를 입력하거나 아래 타입을 직접 선택하세요.`;
+        msgEl.classList.remove('hidden');
+        return;
+      }
+
       msgEl.textContent = `AI가 '${name}'의 타입을 찾고 있습니다...`;
       msgEl.classList.remove('hidden');
 
       try {
-        const apiKey = "";
-        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
         const payload = {
-          contents: [{
-            parts: [{
-              text: `포켓몬 '${name}'의 공식 타입(한국어 1~2개)을 알려줘. 반드시 다음 타입 중에서만 선택해 JSON으로 반환: 노말, 불꽃, 물, 풀, 전기, 얼음, 격투, 독, 땅, 비행, 에스퍼, 벌레, 바위, 고스트, 드래곤, 악, 강철, 페어리`
-            }]
-          }],
+          contents: [{ parts: [{ text: `포켓몬 '${name}'의 공식 타입(한국어 1~2개)을 반드시 다음 중 선택해 JSON 반환: 노말, 불꽃, 물, 풀, 전기, 얼음, 격투, 독, 땅, 비행, 에스퍼, 벌레, 바위, 고스트, 드래곤, 악, 강철, 페어리` }] }],
           generationConfig: {
             responseMimeType: 'application/json',
-            responseSchema: {
-              type: 'OBJECT',
-              properties: {
-                types: { type: 'ARRAY', items: { type: 'STRING' } }
-              }
-            }
+            responseSchema: { type: 'OBJECT', properties: { types: { type: 'ARRAY', items: { type: 'STRING' } } } }
           }
         };
-        const res = await fetchWithRetry(apiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
+        const res = await fetchWithRetry(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
         const result = await res.json();
         const data = JSON.parse(result?.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
-        const validTypes = (data.types || []).filter(t => TYPES.includes(t));
+        const validTypes = (data.types || []).filter(t => ALL_TYPES.includes(t));
 
         if (validTypes.length > 0) {
           document.getElementById('targetType1').value = validTypes[0];
@@ -996,19 +1225,8 @@
           msgEl.textContent = `타입을 찾지 못했습니다. 아래에서 직접 선택해 주세요.`;
         }
       } catch (e) {
-        msgEl.textContent = `내장 사전에 없는 포켓몬입니다. 아래에서 타입을 직접 선택해 주세요.`;
+        msgEl.textContent = `조회 실패 (${e?.message || '오류'}). 아래에서 직접 선택해 주세요.`;
       }
-    }
-
-    function getEffectiveness(moveType, targetTypes) {
-      let mult = 1;
-      const chart = TYPE_CHART[moveType] || {};
-      targetTypes.forEach(defType => {
-        if (defType && chart[defType] !== undefined) {
-          mult *= chart[defType];
-        }
-      });
-      return mult;
     }
 
     function renderRecommendations() {
@@ -1021,10 +1239,7 @@
       document.getElementById('recommendCount').textContent = `보유 칩 ${ownedChips.length}종 분석`;
 
       if (ownedChips.length === 0) {
-        container.innerHTML = `
-          <div class="bg-slate-800/50 border border-dashed border-slate-700 rounded-2xl p-8 text-center">
-            <p class="text-sm font-bold text-slate-400">보유 수량이 1개 이상인 칩이 없습니다.</p>
-          </div>`;
+        container.innerHTML = `<div class="bg-slate-800/50 border border-dashed border-slate-700 rounded-2xl p-8 text-center text-sm font-bold text-slate-400">보유 수량이 1개 이상인 칩이 없습니다.</div>`;
         return;
       }
 
@@ -1064,8 +1279,41 @@
         return { chip: c, mult, score, totalStat, badgeClass, badgeText, reason };
       }).sort((a, b) => b.score - a.score);
 
+      // 규칙 1 & 2 안내 배너 평가
+      const noticeEl = document.getElementById('recommendNoticeBanner');
+      const strongChips = ranked.filter(item => item.mult >= 2);
+      const allWeak = ranked.every(item => item.mult <= 0.5);
+
+      if (allWeak) {
+        noticeEl.className = 'rounded-2xl p-3.5 border border-rose-500/50 bg-rose-500/15 text-rose-200 text-xs leading-relaxed flex items-start gap-2.5';
+        noticeEl.innerHTML = `
+          <i class="fa-solid fa-triangle-exclamation text-rose-400 text-base mt-0.5 shrink-0"></i>
+          <div>
+            <p class="font-black text-rose-100">보관함에 추천할 포켓몬이 없습니다.</p>
+            <p class="text-[11px] text-rose-200/90 mt-0.5">보유 중인 칩이 모두 상대에게 반감(0.5x 이하) 또는 무효(0x)입니다.</p>
+          </div>`;
+        noticeEl.classList.remove('hidden');
+      } else if (strongChips.length >= 2) {
+        const strongNames = strongChips.slice(0, 3).map(s => `${s.chip.name}(${s.mult}x)`).join(', ');
+        const extraNote = strongChips.length >= 3
+          ? `상성 강한 칩 ${strongChips.length}종 중 상위 3개(${strongNames})를 모두 써주세요.`
+          : `상성 강한 칩 ${strongChips.length}종(${strongNames})을 모두 써주세요.`;
+        noticeEl.className = 'rounded-2xl p-3.5 border border-emerald-400/60 bg-emerald-500/15 text-emerald-100 text-xs leading-relaxed flex items-start gap-2.5';
+        noticeEl.innerHTML = `
+          <i class="fa-solid fa-bolt text-amber-300 text-base mt-0.5 shrink-0"></i>
+          <div>
+            <p class="font-black text-white">상성이 강한 포켓몬이 2개 이상입니다. 2개 또는 3개를 모두 써주세요.</p>
+            <p class="text-[11px] text-emerald-200 mt-0.5">${extraNote}</p>
+          </div>`;
+        noticeEl.classList.remove('hidden');
+      } else {
+        noticeEl.className = 'hidden rounded-2xl p-3.5 border text-xs leading-relaxed';
+        noticeEl.innerHTML = '';
+      }
+
       container.innerHTML = ranked.map((item, idx) => {
         const c = item.chip;
+        const isStrong = item.mult >= 2;
         const rankStyle = idx === 0
           ? 'bg-amber-400 text-slate-950'
           : idx === 1
@@ -1075,58 +1323,77 @@
               : 'bg-slate-700 text-slate-300';
 
         return `
-          <div class="bg-slate-800 border ${idx === 0 && item.mult >= 2 ? 'border-amber-400/80' : 'border-slate-700'} rounded-2xl p-3.5 shadow-lg space-y-2.5">
-            <div class="flex items-start justify-between gap-2">
-              <div class="flex items-center gap-2.5">
-                <div class="w-7 h-7 rounded-lg ${rankStyle} font-black text-xs flex items-center justify-center shrink-0">
-                  ${idx + 1}
-                </div>
-                <div>
-                  <div class="flex items-center gap-1.5">
-                    <span class="text-sm font-black text-white">${c.name}</span>
-                    <span class="text-[10px] font-bold text-amber-300">${c.grade}성</span>
-                    <span class="text-[10px] text-slate-400">보유 ${c.qty}개</span>
-                  </div>
-                  <div class="flex items-center gap-1.5 mt-0.5">
-                    ${renderTypeBadge(c.moveType)}
-                    <span class="text-xs font-semibold text-slate-200">${c.move}</span>
-                  </div>
-                </div>
-              </div>
-              <span class="px-2 py-1 rounded-lg text-[10px] font-black shrink-0 ${item.badgeClass}">
-                ${item.badgeText}
-              </span>
-            </div>
+          <div class="bg-slate-800 border ${isStrong ? 'border-emerald-400/70 ring-1 ring-emerald-400/30' : 'border-slate-700'} rounded-2xl p-3.5 shadow-lg space-y-2.5">
+      } else {
+        defBtn.className = 'py-2 rounded-lg text-xs font-bold transition bg-rose-500 text-slate-950';
+        atkBtn.className = 'py-2 rounded-lg text-xs font-bold transition text-slate-300 hover:bg-slate-800';
+        hint.innerHTML = '선택한 타입의 포켓몬이 <strong class="text-rose-300">방어</strong>할 때 받는 데미지(약점/내성/무효)를 표시합니다.';
+      }
+      renderChartResults();
+    }
 
-            <p class="text-[11px] text-slate-300 bg-slate-900/60 rounded-lg px-2.5 py-1.5">
-              ${item.reason} <span class="text-slate-400">(총합 ${item.totalStat} · 점수 ${item.score})</span>
-            </p>
+    function selectChartType(t) {
+      selectedChartType = t;
+      renderChartUI();
+    }
 
-            <div class="grid grid-cols-6 gap-1 text-center text-[10px]">
-              <div class="bg-slate-900/50 rounded py-1"><span class="text-amber-300 block text-[9px]">HP</span><b>${c.hp}</b></div>
-              <div class="bg-slate-900/50 rounded py-1"><span class="text-rose-400 block text-[9px]">공격</span><b>${c.atk}</b></div>
-              <div class="bg-slate-900/50 rounded py-1"><span class="text-orange-300 block text-[9px]">방어</span><b>${c.def}</b></div>
-              <div class="bg-slate-900/50 rounded py-1"><span class="text-sky-400 block text-[9px]">특공</span><b>${c.spa}</b></div>
-              <div class="bg-slate-900/50 rounded py-1"><span class="text-indigo-300 block text-[9px]">특방</span><b>${c.spd}</b></div>
-              <div class="bg-slate-900/50 rounded py-1"><span class="text-emerald-400 block text-[9px]">스피드</span><b>${c.spe}</b></div>
+    function renderChartUI() {
+      const types = GEN_TYPES[currentGen];
+      const grid = document.getElementById('chartTypeButtons');
+      grid.innerHTML = types.map(t => {
+        const meta = TYPE_META[t];
+        const isSel = t === selectedChartType;
+        return `
+          <button type="button" onclick="selectChartType('${t}')"
+            class="py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition ${isSel ? `${meta.color} ring-2 ring-white scale-[1.03] shadow-lg` : 'bg-slate-900 border border-slate-700 text-slate-300 hover:bg-slate-700'}">
+            <i class="fa-solid ${meta.icon} text-[10px]"></i> ${t}
+          </button>`;
+      }).join('');
+      renderChartResults();
+    }
+
+    function renderChartResults() {
+      const types = GEN_TYPES[currentGen];
+      const groups = { 2: [], 0.5: [], 0: [], 1: [] };
+
+      types.forEach(other => {
+        const mult = chartMode === 'attack'
+          ? getSingleTypeMult(selectedChartType, other, currentGen)
+          : getSingleTypeMult(other, selectedChartType, currentGen);
+        if (groups[mult]) groups[mult].push(other);
+      });
+
+      const isAtk = chartMode === 'attack';
+      const sections = [
+        { key: 2,   label: isAtk ? '효과 굉장함 (2x)' : '약점 - 크게 맞음 (2x)', bg: 'bg-emerald-500/10 border-emerald-500/40', titleColor: 'text-emerald-300' },
+        { key: 0.5, label: isAtk ? '효과 별로 (0.5x)' : '내성 - 반감됨 (0.5x)', bg: 'bg-orange-500/10 border-orange-500/40', titleColor: 'text-orange-300' },
+        { key: 0,   label: isAtk ? '효과 없음 (0x)' : '무효 - 안 맞음 (0x)', bg: 'bg-rose-500/10 border-rose-500/40', titleColor: 'text-rose-300' },
+        { key: 1,   label: '보통 데미지 (1x)', bg: 'bg-slate-800/80 border-slate-700', titleColor: 'text-slate-300' }
+      ];
+
+      document.getElementById('chartResultContainer').innerHTML = sections.map(sec => {
+        const list = groups[sec.key];
+        const badges = list.length > 0
+          ? list.map(t => renderTypeBadge(t)).join(' ')
+          : `<span class="text-[11px] text-slate-500">해당 타입 없음</span>`;
+        return `
+          <div class="rounded-2xl border p-3.5 ${sec.bg}">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-black ${sec.titleColor}">${sec.label}</span>
+              <span class="text-[10px] text-slate-400 font-bold">${list.length}개</span>
             </div>
-          </div>
-        `;
+            <div class="flex flex-wrap gap-1.5">${badges}</div>
+          </div>`;
       }).join('');
     }
 
     // =========================================================================
-    // 8. JSON 백업 / 복원
+    // 9. JSON 백업 / 복원
     // =========================================================================
-    function openBackupModal() {
-      document.getElementById('backupModal').classList.remove('hidden');
-    }
-    function closeBackupModal() {
-      document.getElementById('backupModal').classList.add('hidden');
-    }
+    function openBackupModal() { document.getElementById('backupModal').classList.remove('hidden'); }
+    function closeBackupModal() { document.getElementById('backupModal').classList.add('hidden'); }
     function exportBackup() {
-      const dataStr = JSON.stringify(chips, null, 2);
-      const blob = new Blob([dataStr], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify(chips, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -1151,9 +1418,7 @@
           showToast(`${chips.length}개의 칩 데이터를 복원했습니다!`);
         } catch (err) {
           showToast('올바른 JSON 백업 파일이 아닙니다.', 'error');
-        } finally {
-          event.target.value = '';
-        }
+        } finally { event.target.value = ''; }
       };
       reader.readAsText(file);
     }
